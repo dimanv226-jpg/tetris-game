@@ -210,18 +210,32 @@
           const hardDrop = () => {
             if (!currentPiece || isPaused || gameOver) return;
             
-            let newPos = { ...position };
-            while (!checkCollision(currentPiece.shape, { x: newPos.x, y: newPos.y + 1 }, board)) {
-              newPos.y++;
+            let dropY = position.y;
+            while (!checkCollision(currentPiece.shape, { x: position.x, y: dropY + 1 }, board)) {
+              dropY++;
             }
-            setPosition(newPos);
             
-            setTimeout(() => {
-              const mergedBoard = mergePiece();
-              const clearedBoard = clearLines(mergedBoard);
-              setBoard(clearedBoard);
-              spawnPiece();
-            }, 50);
+            // Обновляем позицию
+            const finalPos = { x: position.x, y: dropY };
+            setPosition(finalPos);
+            
+            // Сразу фиксируем фигуру
+            const newBoard = board.map(row => [...row]);
+            currentPiece.shape.forEach((row, y) => {
+              row.forEach((value, x) => {
+                if (value) {
+                  const boardY = finalPos.y + y;
+                  const boardX = finalPos.x + x;
+                  if (boardY >= 0) {
+                    newBoard[boardY][boardX] = currentPiece.color;
+                  }
+                }
+              });
+            });
+            
+            const clearedBoard = clearLines(newBoard);
+            setBoard(clearedBoard);
+            setCurrentPiece(null);
           };
 
           const resetGame = () => {
